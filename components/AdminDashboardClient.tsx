@@ -1037,6 +1037,18 @@ export function AdminDashboardClient({
                 />
               </div>
               <div>
+                <label className="block text-xs font-semibold text-[#14213D]">
+                  WhatsApp Customer Support Number
+                </label>
+                <input
+                  type="text"
+                  value={settings.whatsappNumber || '+923209871210'}
+                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                  placeholder="+923209871210"
+                  className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-3 text-sm font-mono-tabular"
+                />
+              </div>
+              <div>
                 <label className="block text-xs font-semibold text-[#14213D]">Support Hours</label>
                 <input
                   type="text"

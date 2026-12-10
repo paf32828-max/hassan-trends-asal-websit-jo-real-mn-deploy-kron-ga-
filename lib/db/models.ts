@@ -81,6 +81,7 @@ export interface SiteSettingsRecord {
   logoImageUrl: string;
   contactEmail: string;
   contactPhone: string;
+  whatsappNumber: string;
   contactAddress: string;
   supportHours: string;
   socialLinks: {

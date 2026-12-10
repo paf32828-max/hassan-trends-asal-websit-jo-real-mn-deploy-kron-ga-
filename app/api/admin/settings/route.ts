@@ -32,6 +32,7 @@ export async function PATCH(req: NextRequest) {
     'logoText',
     'contactEmail',
     'contactPhone',
+    'whatsappNumber',
     'contactAddress',
     'supportHours',
     'seoTitle',

@@ -5,6 +5,7 @@ import { BrandLogo } from './BrandLogo';
 import { PageTransition } from './PageTransition';
 import { StoreFooter } from './StoreFooter';
 import { StoreHeader } from './StoreHeader';
+import { WhatsAppButton } from './WhatsAppButton';
 
 export async function StorefrontShell({
   children,
@@ -47,6 +48,7 @@ export async function StorefrontShell({
             </Link>
           </div>
         </div>
+        <WhatsAppButton whatsappNumber={settings.whatsappNumber} />
       </div>
     );
   }
@@ -63,6 +65,7 @@ export async function StorefrontShell({
         <PageTransition>{children}</PageTransition>
       </main>
       <StoreFooter categories={categories} settings={settings} />
+      <WhatsAppButton whatsappNumber={settings.whatsappNumber} />
     </div>
   );
 }

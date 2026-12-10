@@ -42,7 +42,11 @@ async function ensureLocalStore(): Promise<StoreDatabaseSchema> {
     memoryStore = {
       ...initial,
       ...parsed,
-      siteSettings: { ...initial.siteSettings, ...(parsed.siteSettings ?? {}) },
+      siteSettings: {
+        ...initial.siteSettings,
+        ...(parsed.siteSettings ?? {}),
+        whatsappNumber: parsed.siteSettings?.whatsappNumber || initial.siteSettings.whatsappNumber,
+      },
       categories: Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : initial.categories,
       banners: Array.isArray(parsed.banners) && parsed.banners.length > 0 ? parsed.banners : initial.banners,
       staticPages:
@@ -132,7 +136,11 @@ async function readStore(): Promise<StoreDatabaseSchema> {
     products,
     affiliateLinks,
     banners,
-    siteSettings: siteSettingsDoc ?? initial.siteSettings,
+    siteSettings: {
+      ...initial.siteSettings,
+      ...(siteSettingsDoc ?? {}),
+      whatsappNumber: siteSettingsDoc?.whatsappNumber || initial.siteSettings.whatsappNumber,
+    },
     staticPages,
     newsletterSubscribers,
     contactSubmissions,

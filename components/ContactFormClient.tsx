@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import { CheckCircle2, Mail, MapPin, Clock, Send } from 'lucide-react';
 import type { SiteSettingsRecord } from '@/lib/db/models';
+import {
+  buildWhatsAppHref,
+  DEFAULT_WHATSAPP_NUMBER,
+  WhatsAppLogoIcon,
+} from './WhatsAppButton';
 
 export function ContactFormClient({ settings }: { settings: SiteSettingsRecord }) {
   const [name, setName] = useState('');
@@ -83,6 +88,24 @@ export function ContactFormClient({ settings }: { settings: SiteSettingsRecord }
                   <p className="font-semibold text-[#14213D]">Support Hours</p>
                   <p className="text-slate-600">{settings.supportHours}</p>
                 </div>
+              </div>
+              <div className="border-t border-slate-100 pt-4">
+                <a
+                  href={buildWhatsAppHref(settings.whatsappNumber)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 rounded-lg border border-emerald-600/20 bg-emerald-50/60 p-3 hover:border-[#25D366] hover:bg-emerald-50 transition-colors"
+                >
+                  <WhatsAppLogoIcon size="md" />
+                  <div>
+                    <p className="text-xs font-semibold text-emerald-800">
+                      WhatsApp Customer Support
+                    </p>
+                    <p className="font-mono-tabular text-sm font-semibold text-[#14213D]">
+                      {settings.whatsappNumber || DEFAULT_WHATSAPP_NUMBER}
+                    </p>
+                  </div>
+                </a>
               </div>
             </div>
           </div>

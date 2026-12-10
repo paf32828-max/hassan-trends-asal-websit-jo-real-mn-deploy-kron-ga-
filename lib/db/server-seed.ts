@@ -18,7 +18,8 @@ export function buildInitialSiteSettings(): SiteSettingsRecord {
     logoText: 'Trends حسن',
     logoImageUrl: '',
     contactEmail: 'support@trendshasan.com',
-    contactPhone: 'Available via Contact Form',
+    contactPhone: '+923209871210',
+    whatsappNumber: '+923209871210',
     contactAddress: 'Global Digital Storefront — Lahore & International Operations',
     supportHours: 'Monday – Saturday, 09:00 – 18:00 PKT',
     socialLinks: {

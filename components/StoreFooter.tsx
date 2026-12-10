@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { CategoryTreeNode, SiteSettingsRecord } from '@/lib/db/models';
 import { BrandLogo } from './BrandLogo';
+import {
+  buildWhatsAppHref,
+  DEFAULT_WHATSAPP_NUMBER,
+  WhatsAppLogoIcon,
+} from './WhatsAppButton';
 
 export function StoreFooter({
   categories,
@@ -53,6 +58,23 @@ export function StoreFooter({
             <p className="text-sm leading-relaxed text-slate-300 max-w-sm">
               {settings.tagline}. A disciplined international marketplace structured around twenty-four departments, transparent merchant referrals, and editorial clarity.
             </p>
+            <div className="pt-1">
+              <a
+                href={buildWhatsAppHref(settings.whatsappNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`WhatsApp Customer Support ${settings.whatsappNumber || DEFAULT_WHATSAPP_NUMBER}`}
+                className="inline-flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-white hover:border-[#25D366] hover:bg-white/10 transition-colors"
+              >
+                <WhatsAppLogoIcon size="sm" />
+                <span>
+                  <span className="block font-semibold text-white">WhatsApp Support</span>
+                  <span className="font-mono-tabular text-slate-300">
+                    {settings.whatsappNumber || DEFAULT_WHATSAPP_NUMBER}
+                  </span>
+                </span>
+              </a>
+            </div>
             <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium text-slate-300">
               {settings.socialLinks.facebook && (
                 <a href={settings.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#FCA311] transition-colors">
