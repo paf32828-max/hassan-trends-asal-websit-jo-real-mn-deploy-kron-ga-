@@ -65,8 +65,23 @@ export function StoreHeader({
         setSearchFocused(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchFocused(false);
+        setMegaOpen(false);
+        setMobileOpen(false);
+        setMobileSearchOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      if (megaTimerRef.current) {
+        clearTimeout(megaTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -312,7 +327,13 @@ export function StoreHeader({
                 <input
                   type="search"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSearchQuery(next);
+                    if (!next.trim()) {
+                      setSuggestions([]);
+                    }
+                  }}
                   placeholder="Search 24 categories & subcategories..."
                   className="h-10 flex-1 rounded-md border border-slate-200 bg-[#F7F8FA] px-3 text-sm text-[#222222] focus:border-[#14213D] focus:bg-white focus:outline-none"
                 />

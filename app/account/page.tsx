@@ -19,6 +19,9 @@ export default async function AccountPage() {
   }
 
   const dbUser = session.sub !== 'env-admin' ? await findUserById(session.sub) : null;
+  if (session.sub !== 'env-admin' && !dbUser) {
+    redirect('/login');
+  }
 
   return (
     <StorefrontShell>

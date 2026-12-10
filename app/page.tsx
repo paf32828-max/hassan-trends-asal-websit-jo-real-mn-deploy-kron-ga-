@@ -18,11 +18,21 @@ export default async function HomePage() {
   const featured = tree.filter((c) => c.isFeatured).slice(0, 4);
   const popular = tree.filter((c) => c.isPopular).slice(0, 8);
 
-  // Show recently added categories when custom additions exist or when categories exist
-  const customAdditions = tree.filter((c) => c.isRecentAddition);
+  const customAdditions: typeof tree = [];
+  function collectRecent(nodes: typeof tree) {
+    for (const node of nodes) {
+      if (node.isRecentAddition) {
+        customAdditions.push(node);
+      }
+      if (node.children.length > 0) {
+        collectRecent(node.children);
+      }
+    }
+  }
+  collectRecent(tree);
   const recentlyAdded =
     customAdditions.length > 0
-      ? customAdditions.slice(0, 6)
+      ? customAdditions.slice(-6).reverse()
       : tree.slice(-6).reverse();
 
   const activeBanner = banners[0];

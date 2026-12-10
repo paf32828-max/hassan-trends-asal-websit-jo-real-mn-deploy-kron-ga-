@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -110,10 +110,18 @@ export function AdminDashboardClient({
   const [newProdOrigPrice, setNewProdOrigPrice] = useState('');
   const [newProdAffPrice, setNewProdAffPrice] = useState('');
   const [newProdCurrency, setNewProdCurrency] = useState('USD');
+  const [newProdImageUrl, setNewProdImageUrl] = useState('');
+  const [newProdAvailability, setNewProdAvailability] = useState<
+    'in_stock' | 'check_merchant' | 'out_of_stock'
+  >('in_stock');
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const notify = (type: 'ok' | 'err', text: string) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ type, text });
-    setTimeout(() => setToast(null), 3500);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3500);
   };
 
   const handleLogout = async () => {
@@ -266,9 +274,13 @@ export function AdminDashboardClient({
       },
       body: JSON.stringify(banner),
     });
+    const data = (await res.json()) as { banner?: HomepageBannerRecord; error?: string };
     if (!res.ok) {
-      notify('err', 'Could not update homepage banner.');
+      notify('err', data.error || 'Could not update homepage banner.');
       return;
+    }
+    if (data.banner) {
+      setBanners((prev) => prev.map((b) => (b.id === data.banner!.id ? data.banner! : b)));
     }
     notify('ok', 'Homepage banner updated.');
   };
@@ -284,9 +296,13 @@ export function AdminDashboardClient({
       },
       body: JSON.stringify(settings),
     });
+    const data = (await res.json()) as { settings?: SiteSettingsRecord; error?: string };
     if (!res.ok) {
-      notify('err', 'Could not save website settings.');
+      notify('err', data.error || 'Could not save website settings.');
       return;
+    }
+    if (data.settings) {
+      setSettings(data.settings);
     }
     notify('ok', 'Website branding, SEO, and settings saved.');
     router.refresh();
@@ -305,9 +321,13 @@ export function AdminDashboardClient({
       },
       body: JSON.stringify(activeStaticPage),
     });
+    const data = (await res.json()) as { page?: StaticPageRecord; error?: string };
     if (!res.ok) {
-      notify('err', 'Could not save page content.');
+      notify('err', data.error || 'Could not save page content.');
       return;
+    }
+    if (data.page) {
+      setStaticPages((prev) => prev.map((p) => (p.slug === data.page!.slug ? data.page! : p)));
     }
     notify('ok', `Saved "${activeStaticPage.title}".`);
   };
@@ -326,10 +346,12 @@ export function AdminDashboardClient({
         description: newProdDesc,
         affiliateUrl: newProdUrl,
         affiliatePlatform: newProdPlatform,
-        categoryId: newProdCatId,
+        categoryId: newProdCatId || categories[0]?.id || '',
         originalPrice: Number(newProdOrigPrice) || 0,
         affiliatePrice: Number(newProdAffPrice) || 0,
         currency: newProdCurrency,
+        images: newProdImageUrl.trim() ? [newProdImageUrl.trim()] : [],
+        availability: newProdAvailability,
         isPublished: true,
       }),
     });
@@ -345,6 +367,8 @@ export function AdminDashboardClient({
     setNewProdPlatform('');
     setNewProdOrigPrice('');
     setNewProdAffPrice('');
+    setNewProdImageUrl('');
+    setNewProdAvailability('in_stock');
     notify('ok', 'Affiliate product listing added.');
   };
 
@@ -365,8 +389,7 @@ export function AdminDashboardClient({
     [categories]
   );
 
-  const hierarchicalRows = useMemo(() => {
-    const q = catSearch.trim().toLowerCase();
+  const allHierarchicalRows = useMemo(() => {
     const byParent = new Map<string | null, CategoryRecord[]>();
     for (const c of sortedCategories) {
       const list = byParent.get(c.parentId ?? null) ?? [];
@@ -376,15 +399,24 @@ export function AdminDashboardClient({
     const rows: Array<{ category: CategoryRecord; depth: number; parentName: string | null }> = [];
     function walk(parentId: string | null, depth: number, parentName: string | null) {
       for (const item of byParent.get(parentId) ?? []) {
-        if (!q || item.name.toLowerCase().includes(q) || (parentName?.toLowerCase().includes(q) ?? false)) {
-          rows.push({ category: item, depth, parentName });
-        }
+        rows.push({ category: item, depth, parentName });
         walk(item.id, depth + 1, item.name);
       }
     }
     walk(null, 0, null);
     return rows;
-  }, [sortedCategories, catSearch]);
+  }, [sortedCategories]);
+
+  const hierarchicalRows = useMemo(() => {
+    const q = catSearch.trim().toLowerCase();
+    if (!q) return allHierarchicalRows;
+    return allHierarchicalRows.filter(
+      ({ category, parentName }) =>
+        category.name.toLowerCase().includes(q) ||
+        category.slug.toLowerCase().includes(q) ||
+        (parentName?.toLowerCase().includes(q) ?? false)
+    );
+  }, [allHierarchicalRows, catSearch]);
 
   const TABS: Array<{ id: AdminTab; label: string; icon: typeof Layers }> = [
     { id: 'categories', label: 'Categories', icon: Layers },
@@ -504,7 +536,7 @@ export function AdminDashboardClient({
                   className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-2.5 text-sm focus:border-[#14213D] focus:bg-white focus:outline-none"
                 >
                   <option value="">None (Top-Level Main Category)</option>
-                  {hierarchicalRows.map(({ category, depth }) => (
+                  {allHierarchicalRows.map(({ category, depth }) => (
                     <option key={category.id} value={category.id}>
                       {'— '.repeat(depth)}
                       {category.name}
@@ -672,6 +704,20 @@ export function AdminDashboardClient({
                       />
                     </div>
                     <div>
+                      <label className="block text-xs font-semibold text-[#14213D]">Icon</label>
+                      <select
+                        value={editingCat.iconName}
+                        onChange={(e) => setEditingCat({ ...editingCat, iconName: e.target.value })}
+                        className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-xs"
+                      >
+                        {ICON_OPTIONS.map((ic) => (
+                          <option key={ic} value={ic}>
+                            {ic}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold text-[#14213D]">Image URL or Upload</label>
                       <div className="mt-1 flex gap-2">
                         <input
@@ -698,7 +744,7 @@ export function AdminDashboardClient({
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex items-center gap-4 text-xs">
+                    <div className="flex flex-wrap items-center gap-4 text-xs">
                       <label className="inline-flex items-center gap-1.5">
                         <input
                           type="checkbox"
@@ -714,6 +760,14 @@ export function AdminDashboardClient({
                           onChange={(e) => setEditingCat({ ...editingCat, isPopular: e.target.checked })}
                         />
                         <span>Popular</span>
+                      </label>
+                      <label className="inline-flex items-center gap-1.5">
+                        <input
+                          type="checkbox"
+                          checked={editingCat.isHidden}
+                          onChange={(e) => setEditingCat({ ...editingCat, isHidden: e.target.checked })}
+                        />
+                        <span>Hidden</span>
                       </label>
                     </div>
                     <button
@@ -1226,7 +1280,7 @@ export function AdminDashboardClient({
                   onChange={(e) => setNewProdCatId(e.target.value)}
                   className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-2.5 text-sm"
                 >
-                  {hierarchicalRows.map(({ category, depth }) => (
+                  {allHierarchicalRows.map(({ category, depth }) => (
                     <option key={category.id} value={category.id}>
                       {'— '.repeat(depth)}
                       {category.name}
@@ -1280,6 +1334,50 @@ export function AdminDashboardClient({
                     onChange={(e) => setNewProdAffPrice(e.target.value)}
                     className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-3 text-sm"
                   />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#14213D]">Availability</label>
+                <select
+                  value={newProdAvailability}
+                  onChange={(e) =>
+                    setNewProdAvailability(
+                      e.target.value as 'in_stock' | 'check_merchant' | 'out_of_stock'
+                    )
+                  }
+                  className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-2.5 text-sm"
+                >
+                  <option value="in_stock">In Stock</option>
+                  <option value="check_merchant">Verify at Merchant</option>
+                  <option value="out_of_stock">Out of Stock</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#14213D]">Product Image URL or Upload</label>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    type="text"
+                    value={newProdImageUrl}
+                    onChange={(e) => setNewProdImageUrl(e.target.value)}
+                    placeholder="/uploads/... or https://..."
+                    className="h-9 flex-1 rounded-md border border-slate-300 bg-[#F7F8FA] px-3 text-xs"
+                  />
+                  <label className="inline-flex h-9 items-center rounded-md bg-[#14213D] px-3 text-xs font-semibold text-white cursor-pointer">
+                    <span>Upload</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const url = await uploadImageFile(file);
+                        if (url) setNewProdImageUrl(url);
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
 

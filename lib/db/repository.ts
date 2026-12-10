@@ -341,7 +341,13 @@ export async function updateCategory(
       const idx = s.categories.findIndex((c) => c.id === id);
       if (idx === -1) return;
       const prev = s.categories[idx];
-      const nextSlug = patch.slug !== undefined ? toSlug(patch.slug) || prev.slug : prev.slug;
+      let nextSlug = patch.slug !== undefined ? toSlug(patch.slug) || prev.slug : prev.slug;
+      const conflict = s.categories.some(
+        (c) => c.id !== id && c.parentId === prev.parentId && c.slug === nextSlug
+      );
+      if (conflict) {
+        nextSlug = `${nextSlug}-${id.slice(-4)}`;
+      }
       updated = {
         ...prev,
         ...patch,
@@ -353,7 +359,15 @@ export async function updateCategory(
     async (db) => {
       const prev = await db.collection<CategoryRecord>(MONGO_COLLECTIONS.categories).findOne({ id });
       if (!prev) return;
-      const nextSlug = patch.slug !== undefined ? toSlug(patch.slug) || prev.slug : prev.slug;
+      let nextSlug = patch.slug !== undefined ? toSlug(patch.slug) || prev.slug : prev.slug;
+      const conflict = await db.collection<CategoryRecord>(MONGO_COLLECTIONS.categories).findOne({
+        id: { $ne: id },
+        parentId: prev.parentId,
+        slug: nextSlug,
+      });
+      if (conflict) {
+        nextSlug = `${nextSlug}-${id.slice(-4)}`;
+      }
       const next = { ...prev, ...patch, slug: nextSlug, updatedAt: now };
       await db.collection(MONGO_COLLECTIONS.categories).updateOne({ id }, { $set: next });
       updated = next;

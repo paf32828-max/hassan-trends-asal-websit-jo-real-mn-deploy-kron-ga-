@@ -48,6 +48,12 @@ export async function POST(req: NextRequest) {
   }
 
   const parentId = typeof body.parentId === 'string' && body.parentId.trim() ? body.parentId.trim() : null;
+  if (parentId) {
+    const existingCats = await getCategories({ includeHidden: true });
+    if (!existingCats.some((c) => c.id === parentId)) {
+      return NextResponse.json({ error: 'Selected parent category does not exist.' }, { status: 400 });
+    }
+  }
   const imageUrl = typeof body.imageUrl === 'string' ? sanitizeUrl(body.imageUrl) : undefined;
 
   const created = await createCategory({

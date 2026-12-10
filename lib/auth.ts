@@ -193,6 +193,15 @@ export async function requireAdmin(req: NextRequest): Promise<{
       response: NextResponse.json({ error: 'Unauthorized admin access.' }, { status: 401 }),
     };
   }
+  if (session.sub !== 'env-admin') {
+    const user = await findUserById(session.sub);
+    if (!user || user.role !== 'admin') {
+      return {
+        ok: false,
+        response: NextResponse.json({ error: 'Administrator session is no longer valid.' }, { status: 401 }),
+      };
+    }
+  }
   return { ok: true, session };
 }
 
@@ -225,7 +234,7 @@ export async function requireCustomerOrAdmin(req: NextRequest): Promise<{
 export function sanitizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {

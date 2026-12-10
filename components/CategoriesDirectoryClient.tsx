@@ -18,29 +18,37 @@ export function CategoriesDirectoryClient({
     const q = query.trim().toLowerCase();
     if (!q) return categories;
 
-    return categories
-      .map((cat) => {
-        const mainMatches =
-          cat.name.toLowerCase().includes(q) ||
-          cat.description.toLowerCase().includes(q);
-        const matchingChildren = cat.children.filter(
-          (sub) =>
-            sub.name.toLowerCase().includes(q) ||
-            sub.description.toLowerCase().includes(q)
-        );
-        if (mainMatches) return cat;
-        if (matchingChildren.length > 0) {
-          return { ...cat, children: matchingChildren };
+    function filterNodes(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
+      const matched: CategoryTreeNode[] = [];
+      for (const node of nodes) {
+        const selfMatches =
+          node.name.toLowerCase().includes(q) ||
+          node.description.toLowerCase().includes(q);
+        if (selfMatches) {
+          matched.push(node);
+          continue;
         }
-        return null;
-      })
-      .filter((c): c is CategoryTreeNode => c !== null);
+        const matchedChildren = filterNodes(node.children);
+        if (matchedChildren.length > 0) {
+          matched.push({ ...node, children: matchedChildren });
+        }
+      }
+      return matched;
+    }
+
+    return filterNodes(categories);
   }, [categories, query]);
 
-  const totalSubcategories = useMemo(
-    () => categories.reduce((sum, c) => sum + c.children.length, 0),
-    [categories]
-  );
+  const totalSubcategories = useMemo(() => {
+    function countDescendants(nodes: CategoryTreeNode[]): number {
+      let count = 0;
+      for (const node of nodes) {
+        count += node.children.length + countDescendants(node.children);
+      }
+      return count;
+    }
+    return countDescendants(categories);
+  }, [categories]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">

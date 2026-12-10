@@ -67,7 +67,7 @@ export function buildInitialStaticPages(): StaticPageRecord[] {
 
 Instead of overwhelming shoppers with automated clutter or unverified listings, Trends حسن organizes 24 core departments and hundreds of specialized subcategories into a clean, searchable hierarchy. Every future product listing is manually reviewed and paired with transparent affiliate or direct fulfillment metadata.
 
-Our architecture supports multi-device browsing, real database persistence via MongoDB, backend-controlled payment visibility, and dedicated merchant link transparency.`,
+Our architecture supports multi-device browsing, real database persistence via MongoDB, and dedicated merchant link transparency.`,
       seoTitle: 'About Us | Trends حسن',
       seoDescription: 'Learn about Trends حسن, our curated global affiliate marketplace architecture, and our editorial standards.',
       updatedAt: now,
@@ -82,7 +82,7 @@ Our architecture supports multi-device browsing, real database persistence via M
 We collect only the information you voluntarily submit, including account registration details (name and email), contact inquiries, newsletter subscriptions, and saved wishlist or cart preferences.
 
 2. Authentication & Security
-Account passwords are salted and hashed on the server using cryptographic scrypt functions. Session tokens are signed and transmitted securely. Payment account visibility is strictly governed by server-side access controls.
+Account passwords are salted and hashed on the server using cryptographic scrypt functions. Session tokens are signed and transmitted securely.
 
 3. Third-Party Affiliate Destinations
 When you follow an external affiliate product link in the future, you will be redirected to the respective merchant platform, whose own privacy policy applies to purchases completed on their website.

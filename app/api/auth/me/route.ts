@@ -62,7 +62,20 @@ export async function PATCH(req: NextRequest) {
     patch.name = body.name.trim().slice(0, 80);
   }
   if (Array.isArray(body.savedAddresses)) {
-    patch.savedAddresses = body.savedAddresses.slice(0, 10);
+    patch.savedAddresses = body.savedAddresses
+      .slice(0, 10)
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+      .map((item, idx) => ({
+        id: typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 40) : `addr-${Date.now()}-${idx}`,
+        label: typeof item.label === 'string' ? item.label.trim().slice(0, 40) : 'Address',
+        fullName: typeof item.fullName === 'string' ? item.fullName.trim().slice(0, 80) : '',
+        phone: typeof item.phone === 'string' ? item.phone.trim().slice(0, 30) : '',
+        street: typeof item.street === 'string' ? item.street.trim().slice(0, 160) : '',
+        city: typeof item.city === 'string' ? item.city.trim().slice(0, 80) : '',
+        postalCode: typeof item.postalCode === 'string' ? item.postalCode.trim().slice(0, 20) : '',
+        country: typeof item.country === 'string' ? item.country.trim().slice(0, 60) : '',
+      }))
+      .filter((addr) => addr.street.length > 0 && addr.city.length > 0);
   }
 
   const updated = await updateUser(session.sub, patch);
