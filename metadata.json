@@ -1,0 +1,8 @@
+{
+  "name": "Trends حسن",
+  "description": "Trends حسن — Modern international affiliate eCommerce marketplace featuring 24 global shopping departments, curated categories, and secure storefront architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
