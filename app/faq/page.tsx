@@ -30,7 +30,7 @@ export default async function FaqPage() {
           </h1>
           <p className="mt-3 text-base text-slate-600">
             {page?.subtitle ||
-              'Clear answers on marketplace structure, affiliate transparency, and payment visibility.'}
+              'Clear answers on marketplace structure, affiliate transparency, and category management.'}
           </p>
         </div>
 

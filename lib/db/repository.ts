@@ -11,8 +11,6 @@ import type {
   NewsletterSubscriberRecord,
   OrderRecord,
   PasswordResetRequestRecord,
-  PaymentMethodRecord,
-  PublicPaymentMethod,
   SiteSettingsRecord,
   StaticPageRecord,
   StoreDatabaseSchema,
@@ -46,10 +44,6 @@ async function ensureLocalStore(): Promise<StoreDatabaseSchema> {
       ...parsed,
       siteSettings: { ...initial.siteSettings, ...(parsed.siteSettings ?? {}) },
       categories: Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : initial.categories,
-      paymentMethods:
-        Array.isArray(parsed.paymentMethods) && parsed.paymentMethods.length > 0
-          ? parsed.paymentMethods
-          : initial.paymentMethods,
       banners: Array.isArray(parsed.banners) && parsed.banners.length > 0 ? parsed.banners : initial.banners,
       staticPages:
         Array.isArray(parsed.staticPages) && parsed.staticPages.length > 0 ? parsed.staticPages : initial.staticPages,
@@ -93,10 +87,6 @@ async function readStore(): Promise<StoreDatabaseSchema> {
   if (catCount === 0) {
     await db.collection(MONGO_COLLECTIONS.categories).insertMany(initial.categories);
   }
-  const pmCount = await db.collection(MONGO_COLLECTIONS.paymentMethods).countDocuments();
-  if (pmCount === 0) {
-    await db.collection(MONGO_COLLECTIONS.paymentMethods).insertMany(initial.paymentMethods);
-  }
   const settingsDoc = await db.collection(MONGO_COLLECTIONS.siteSettings).findOne({});
   if (!settingsDoc) {
     await db.collection(MONGO_COLLECTIONS.siteSettings).insertOne({ _id: 'global' as never, ...initial.siteSettings });
@@ -115,7 +105,6 @@ async function readStore(): Promise<StoreDatabaseSchema> {
     categories,
     products,
     affiliateLinks,
-    paymentMethods,
     banners,
     siteSettingsDoc,
     staticPages,
@@ -128,7 +117,6 @@ async function readStore(): Promise<StoreDatabaseSchema> {
     db.collection<CategoryRecord>(MONGO_COLLECTIONS.categories).find({}, { projection: { _id: 0 } }).toArray(),
     db.collection<AffiliateProductRecord>(MONGO_COLLECTIONS.products).find({}, { projection: { _id: 0 } }).toArray(),
     db.collection<AffiliateLinkRecord>(MONGO_COLLECTIONS.affiliateLinks).find({}, { projection: { _id: 0 } }).toArray(),
-    db.collection<PaymentMethodRecord>(MONGO_COLLECTIONS.paymentMethods).find({}, { projection: { _id: 0 } }).toArray(),
     db.collection<HomepageBannerRecord>(MONGO_COLLECTIONS.banners).find({}, { projection: { _id: 0 } }).toArray(),
     db.collection<SiteSettingsRecord>(MONGO_COLLECTIONS.siteSettings).findOne({}, { projection: { _id: 0 } }),
     db.collection<StaticPageRecord>(MONGO_COLLECTIONS.staticPages).find({}, { projection: { _id: 0 } }).toArray(),
@@ -143,7 +131,6 @@ async function readStore(): Promise<StoreDatabaseSchema> {
     categories,
     products,
     affiliateLinks,
-    paymentMethods,
     banners,
     siteSettings: siteSettingsDoc ?? initial.siteSettings,
     staticPages,
@@ -520,63 +507,6 @@ export async function deleteAffiliateProduct(id: string): Promise<boolean> {
     }
   );
   return true;
-}
-
-/**
- * SECURITY: Public payment getter ONLY returns accounts where BOTH isEnabled and isVisible are true.
- * Disabled or hidden accounts and their numbers are NEVER returned to public callers.
- */
-export async function getPublicPaymentMethods(): Promise<PublicPaymentMethod[]> {
-  const store = await readStore();
-  return store.paymentMethods
-    .filter((pm) => pm.isEnabled === true && pm.isVisible === true)
-    .sort((a, b) => a.order - b.order)
-    .map((pm) => ({
-      id: pm.id,
-      provider: pm.provider,
-      label: pm.label,
-      accountTitle: pm.accountTitle,
-      accountNumber: pm.accountNumber,
-      instructions: pm.instructions,
-      isEnabled: pm.isEnabled,
-      isVisible: pm.isVisible,
-      order: pm.order,
-    }));
-}
-
-export async function getAdminPaymentMethods(): Promise<PaymentMethodRecord[]> {
-  const store = await readStore();
-  return [...store.paymentMethods].sort((a, b) => a.order - b.order);
-}
-
-export async function updatePaymentMethod(
-  id: string,
-  patch: Partial<Omit<PaymentMethodRecord, 'id' | 'provider'>>
-): Promise<PaymentMethodRecord | null> {
-  const now = new Date().toISOString();
-  let updated: PaymentMethodRecord | null = null;
-
-  await mutateLocalOrMongo(
-    (s) => {
-      const idx = s.paymentMethods.findIndex((p) => p.id === id);
-      if (idx === -1) return;
-      updated = {
-        ...s.paymentMethods[idx],
-        ...patch,
-        updatedAt: now,
-      };
-      s.paymentMethods[idx] = updated;
-    },
-    async (db) => {
-      const prev = await db.collection<PaymentMethodRecord>(MONGO_COLLECTIONS.paymentMethods).findOne({ id });
-      if (!prev) return;
-      const next = { ...prev, ...patch, updatedAt: now };
-      await db.collection(MONGO_COLLECTIONS.paymentMethods).updateOne({ id }, { $set: next });
-      updated = next;
-    }
-  );
-
-  return updated;
 }
 
 export async function getSiteSettings(): Promise<SiteSettingsRecord> {

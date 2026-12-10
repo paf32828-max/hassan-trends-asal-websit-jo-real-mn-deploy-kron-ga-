@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Playfair_Display, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { getSiteSettings } from '@/lib/db/repository';
+import { getSafeBaseUrl } from '@/lib/url';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -26,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const baseUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const baseUrl = getSafeBaseUrl();
 
   return {
     metadataBase: new URL(baseUrl),
@@ -60,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const baseUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const baseUrl = getSafeBaseUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [

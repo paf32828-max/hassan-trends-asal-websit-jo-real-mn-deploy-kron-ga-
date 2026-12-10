@@ -16,9 +16,9 @@ const FAQ_ITEMS = [
       'Each future affiliate listing includes an external merchant button that redirects you directly to the verified partner retailer to complete checkout under their official pricing, shipping, and return policies.',
   },
   {
-    question: 'Are EasyPaisa or SadaPay accounts always visible on the website?',
+    question: 'How are purchases handled on Trends حسن?',
     answer:
-      'No. Payment account visibility is controlled strictly from our server-side admin dashboard. When an administrator hides or disables a payment channel, it is completely excluded from public pages and API responses.',
+      'Trends حسن operates strictly as a curated affiliate marketplace without direct payment collection. Clicking an affiliate listing redirects you to the verified external merchant website where all payments and checkout are handled.',
   },
   {
     question: 'Can new main categories and nested subcategories be added without rebuilding the site?',

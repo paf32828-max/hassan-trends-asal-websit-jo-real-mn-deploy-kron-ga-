@@ -98,7 +98,7 @@ export default function AdminLoginPage() {
             </h1>
             <p className="mt-1.5 text-sm text-slate-600">
               {initialized
-                ? 'Sign in with your administrator credentials to manage categories, payment visibility, banners, and SEO settings.'
+                ? 'Sign in with your administrator credentials to manage categories, banners, branding, and SEO settings.'
                 : 'No administrator password is configured yet. Create your initial administrator credentials below to lock and secure the dashboard.'}
             </p>
 

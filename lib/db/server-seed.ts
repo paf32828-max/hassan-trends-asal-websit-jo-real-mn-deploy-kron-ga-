@@ -1,6 +1,5 @@
 import type {
   HomepageBannerRecord,
-  PaymentMethodRecord,
   SiteSettingsRecord,
   StaticPageRecord,
   StoreDatabaseSchema,
@@ -51,38 +50,6 @@ export function buildInitialBanners(): HomepageBannerRecord[] {
       ctaHref: '/categories',
       imageUrl: '/images/promo-curated.jpg',
       isActive: true,
-      updatedAt: now,
-    },
-  ];
-}
-
-export function buildInitialPaymentMethods(): PaymentMethodRecord[] {
-  const now = '2026-01-01T00:00:00.000Z';
-  return [
-    {
-      id: 'pm-easypaisa',
-      provider: 'easypaisa',
-      label: 'EasyPaisa',
-      accountTitle: 'Trends حسن Official',
-      accountNumber: process.env.EASYPAISA_ACCOUNT?.trim() || '+923365467441',
-      instructions:
-        'Send the exact order amount via your EasyPaisa mobile app or nearest EasyPaisa agent. Keep your transaction ID ready for order confirmation.',
-      isEnabled: true,
-      isVisible: true,
-      order: 1,
-      updatedAt: now,
-    },
-    {
-      id: 'pm-sadapay',
-      provider: 'sadapay',
-      label: 'SadaPay',
-      accountTitle: 'Trends حسن Official',
-      accountNumber: process.env.SADAPAY_ACCOUNT?.trim() || '+93209871210',
-      instructions:
-        'Transfer directly from any Pakistani bank or mobile wallet using IBFT / Raast to our SadaPay account number, and include your reference number.',
-      isEnabled: true,
-      isVisible: true,
-      order: 2,
       updatedAt: now,
     },
   ];
@@ -174,7 +141,7 @@ Category structure spans local and international goods; regional delivery eligib
 Items purchased after redirecting to an external affiliate merchant are governed by that merchant's official return, warranty, and refund policy. Always review the destination merchant's return window before completing your purchase.
 
 2. Direct Storefront Architecture
-For any direct manual orders processed through configured payment accounts, refund eligibility and inspection procedures are coordinated through our customer support team using your Order Reference ID.
+For any direct orders supported in the future, refund eligibility and inspection procedures are coordinated through our customer support team using your Order Reference ID.
 
 3. Support Assistance
 If you need help identifying the appropriate merchant return channel, contact our team with your order reference and inquiry details.`,
@@ -203,8 +170,8 @@ Trends حسن does not claim affiliation with any external network unless explic
     {
       slug: 'faq',
       title: 'Frequently Asked Questions',
-      subtitle: 'Answers about categories, affiliate architecture, accounts, and payment visibility.',
-      body: `Find answers to common questions regarding how Trends حسن is organized and how upcoming listings and checkout features work.`,
+      subtitle: 'Answers about categories, affiliate architecture, and account management.',
+      body: `Find answers to common questions regarding how Trends حسن is organized and how upcoming listings work.`,
       seoTitle: 'Frequently Asked Questions | Trends حسن',
       seoDescription: 'Browse answers to frequently asked questions about Trends حسن.',
       updatedAt: now,
@@ -218,7 +185,6 @@ export function buildInitialDatabaseState(): StoreDatabaseSchema {
     categories: buildSeedCategories(),
     products: [], // Intentionally empty — zero dummy products
     affiliateLinks: [],
-    paymentMethods: buildInitialPaymentMethods(),
     banners: buildInitialBanners(),
     siteSettings: buildInitialSiteSettings(),
     staticPages: buildInitialStaticPages(),

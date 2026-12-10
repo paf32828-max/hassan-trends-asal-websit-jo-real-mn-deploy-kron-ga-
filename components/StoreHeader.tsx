@@ -160,10 +160,10 @@ export function StoreHeader({
               </div>
 
               <Link
-                href="/payment-information"
+                href="/contact"
                 className="text-sm font-medium text-[#222222]/80 hover:text-[#14213D] hover:underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors"
               >
-                Payments
+                Contact
               </Link>
               <Link
                 href="/order-tracking"
@@ -520,9 +520,6 @@ export function StoreHeader({
                 </div>
 
                 <div className="space-y-1 border-t border-slate-100 pt-4 text-sm">
-                  <Link href="/payment-information" onClick={() => setMobileOpen(false)} className="block px-2 py-2 text-slate-700">
-                    Payment Information
-                  </Link>
                   <Link href="/order-tracking" onClick={() => setMobileOpen(false)} className="block px-2 py-2 text-slate-700">
                     Track Order
                   </Link>

@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { getCategoryTree } from '@/lib/db/repository';
 import type { CategoryTreeNode } from '@/lib/db/models';
+import { getSafeBaseUrl } from '@/lib/url';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const baseUrl = getSafeBaseUrl();
   const now = new Date();
 
   const staticRoutes = [
@@ -19,7 +20,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/shipping-policy',
     '/return-refund-policy',
     '/affiliate-disclosure',
-    '/payment-information',
     '/order-tracking',
     '/search',
   ];

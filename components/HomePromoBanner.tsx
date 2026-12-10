@@ -32,10 +32,10 @@ export function HomePromoBanner({ banner }: { banner: HomepageBannerRecord }) {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/payment-information"
+                href="/affiliate-disclosure"
                 className="text-sm font-medium text-slate-200 hover:text-white underline underline-offset-4 whitespace-nowrap"
               >
-                View Payment Information
+                Affiliate Transparency
               </Link>
             </div>
           </div>

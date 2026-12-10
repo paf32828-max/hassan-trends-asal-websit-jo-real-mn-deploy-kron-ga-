@@ -21,19 +21,17 @@ import {
   Plus,
   Settings,
   Trash2,
-  Wallet,
 } from 'lucide-react';
 import type {
   AffiliateProductRecord,
   CategoryRecord,
   HomepageBannerRecord,
-  PaymentMethodRecord,
   SiteSettingsRecord,
   StaticPageRecord,
 } from '@/lib/db/models';
 import { BrandLogo } from './BrandLogo';
 
-type AdminTab = 'categories' | 'payments' | 'banners' | 'settings' | 'pages' | 'products';
+type AdminTab = 'categories' | 'banners' | 'settings' | 'pages' | 'products';
 
 const ICON_OPTIONS = [
   'Cpu',
@@ -66,7 +64,6 @@ const ICON_OPTIONS = [
 export function AdminDashboardClient({
   adminEmail,
   initialCategories,
-  initialPaymentMethods,
   initialBanners,
   initialSettings,
   initialStaticPages,
@@ -74,7 +71,6 @@ export function AdminDashboardClient({
 }: {
   adminEmail: string;
   initialCategories: CategoryRecord[];
-  initialPaymentMethods: PaymentMethodRecord[];
   initialBanners: HomepageBannerRecord[];
   initialSettings: SiteSettingsRecord;
   initialStaticPages: StaticPageRecord[];
@@ -85,7 +81,6 @@ export function AdminDashboardClient({
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [categories, setCategories] = useState<CategoryRecord[]>(initialCategories);
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodRecord[]>(initialPaymentMethods);
   const [banners, setBanners] = useState<HomepageBannerRecord[]>(initialBanners);
   const [settings, setSettings] = useState<SiteSettingsRecord>(initialSettings);
   const [staticPages, setStaticPages] = useState<StaticPageRecord[]>(initialStaticPages);
@@ -261,39 +256,6 @@ export function AdminDashboardClient({
     }
   };
 
-  // Payment method mutations
-  const handleSavePaymentMethod = async (pm: PaymentMethodRecord) => {
-    const res = await fetch('/api/admin/payment-methods', {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: JSON.stringify(pm),
-    });
-    const data = (await res.json()) as { paymentMethod?: PaymentMethodRecord; error?: string };
-    if (!res.ok || !data.paymentMethod) {
-      notify('err', data.error || 'Failed to update payment method.');
-      return;
-    }
-    setPaymentMethods((prev) =>
-      prev.map((item) => (item.id === pm.id ? data.paymentMethod! : item))
-    );
-    notify(
-      'ok',
-      `${data.paymentMethod.label} updated (${data.paymentMethod.isVisible && data.paymentMethod.isEnabled ? 'Publicly Visible' : 'Hidden from Storefront'}).`
-    );
-  };
-
-  const handleTogglePaymentField = async (
-    pm: PaymentMethodRecord,
-    field: 'isVisible' | 'isEnabled'
-  ) => {
-    const next = { ...pm, [field]: !pm[field] };
-    setPaymentMethods((prev) => prev.map((p) => (p.id === pm.id ? next : p)));
-    await handleSavePaymentMethod(next);
-  };
-
   // Banner mutation
   const handleSaveBanner = async (banner: HomepageBannerRecord) => {
     const res = await fetch('/api/admin/banners', {
@@ -426,7 +388,6 @@ export function AdminDashboardClient({
 
   const TABS: Array<{ id: AdminTab; label: string; icon: typeof Layers }> = [
     { id: 'categories', label: 'Categories', icon: Layers },
-    { id: 'payments', label: 'Payment Settings', icon: Wallet },
     { id: 'banners', label: 'Banners', icon: ImagePlus },
     { id: 'settings', label: 'Branding & SEO', icon: Settings },
     { id: 'pages', label: 'Pages', icon: FileText },
@@ -844,163 +805,7 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* TAB 2: PAYMENT ACCOUNT SETTINGS (EASYPAISA & SADAPAY HIDE/UNHIDE) */}
-        {activeTab === 'payments' && (
-          <div className="space-y-6">
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="font-display text-2xl font-semibold text-[#14213D]">
-                Payment Account Visibility & Settings
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">
-                Control EasyPaisa and SadaPay independently. When an account is set to Hidden or Disabled, our backend excludes its account number and instructions completely from public APIs and customer-facing pages.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {paymentMethods.map((pm) => {
-                const publiclyShown = pm.isVisible && pm.isEnabled;
-                return (
-                  <div
-                    key={pm.id}
-                    className="rounded-xl border border-slate-200 bg-white p-6 space-y-5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                      <div>
-                        <h3 className="font-display text-xl font-semibold text-[#14213D]">
-                          {pm.label}
-                        </h3>
-                        <p className="text-xs text-slate-500">
-                          Status:{' '}
-                          <span className={publiclyShown ? 'font-semibold text-[#14213D]' : 'font-semibold text-rose-600'}>
-                            {publiclyShown ? 'Visible on Storefront' : 'Hidden from Storefront & Public API'}
-                          </span>
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePaymentField(pm, 'isVisible')}
-                          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                            pm.isVisible
-                              ? 'bg-[#14213D] text-white'
-                              : 'border border-rose-200 bg-rose-50 text-rose-700'
-                          }`}
-                        >
-                          {pm.isVisible ? <Eye className="h-3.5 w-3.5 text-[#FCA311]" /> : <EyeOff className="h-3.5 w-3.5" />}
-                          <span>{pm.isVisible ? 'Visible' : 'Hidden'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePaymentField(pm, 'isEnabled')}
-                          className={`rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
-                            pm.isEnabled
-                              ? 'border-slate-300 bg-[#F7F8FA] text-[#14213D]'
-                              : 'border-slate-200 bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {pm.isEnabled ? 'Enabled' : 'Disabled'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-[#14213D]">
-                          Payment Method Label
-                        </label>
-                        <input
-                          type="text"
-                          value={pm.label}
-                          onChange={(e) =>
-                            setPaymentMethods((prev) =>
-                              prev.map((item) => (item.id === pm.id ? { ...item, label: e.target.value } : item))
-                            )
-                          }
-                          className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-3 text-sm focus:border-[#14213D] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-[#14213D]">
-                          Account Title
-                        </label>
-                        <input
-                          type="text"
-                          value={pm.accountTitle}
-                          onChange={(e) =>
-                            setPaymentMethods((prev) =>
-                              prev.map((item) =>
-                                item.id === pm.id ? { ...item, accountTitle: e.target.value } : item
-                              )
-                            )
-                          }
-                          className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-3 text-sm focus:border-[#14213D] focus:bg-white focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#14213D]">
-                        Account Number
-                      </label>
-                      <input
-                        type="text"
-                        value={pm.accountNumber}
-                        onChange={(e) =>
-                          setPaymentMethods((prev) =>
-                            prev.map((item) =>
-                              item.id === pm.id ? { ...item, accountNumber: e.target.value } : item
-                            )
-                          )
-                        }
-                        className="mt-1 h-9 w-full rounded-md border border-slate-300 bg-[#F7F8FA] px-3 font-mono-tabular text-sm focus:border-[#14213D] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#14213D]">
-                        Customer Payment Instructions
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={pm.instructions}
-                        onChange={(e) =>
-                          setPaymentMethods((prev) =>
-                            prev.map((item) =>
-                              item.id === pm.id ? { ...item, instructions: e.target.value } : item
-                            )
-                          )
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 bg-[#F7F8FA] p-3 text-sm focus:border-[#14213D] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2">
-                      <Link
-                        href="/payment-information"
-                        target="_blank"
-                        className="text-xs font-semibold text-[#14213D] hover:text-[#FCA311] underline underline-offset-4"
-                      >
-                        Preview Public Payment Page →
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => handleSavePaymentMethod(pm)}
-                        className="rounded-md bg-[#14213D] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1e325c] cursor-pointer"
-                      >
-                        Save {pm.label}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: HOMEPAGE BANNERS */}
+        {/* TAB 2: HOMEPAGE BANNERS */}
         {activeTab === 'banners' && (
           <div className="space-y-6">
             {banners.map((banner) => (

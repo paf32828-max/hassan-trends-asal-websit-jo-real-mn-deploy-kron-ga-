@@ -54,7 +54,6 @@ export const MONGO_COLLECTIONS = {
   categories: 'categories',
   products: 'products',
   affiliateLinks: 'affiliate_links',
-  paymentMethods: 'payment_methods',
   banners: 'banners',
   siteSettings: 'site_settings',
   staticPages: 'static_pages',

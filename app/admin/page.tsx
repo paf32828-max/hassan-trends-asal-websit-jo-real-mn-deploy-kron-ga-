@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import { AdminDashboardClient } from '@/components/AdminDashboardClient';
 import { getSessionFromServer } from '@/lib/auth';
 import {
-  getAdminPaymentMethods,
   getBanners,
   getCategories,
   getProducts,
@@ -24,9 +23,8 @@ export default async function AdminPage() {
     redirect('/admin/login');
   }
 
-  const [categories, paymentMethods, banners, settings, staticPages, products] = await Promise.all([
+  const [categories, banners, settings, staticPages, products] = await Promise.all([
     getCategories({ includeHidden: true }),
-    getAdminPaymentMethods(),
     getBanners(),
     getSiteSettings(),
     getStaticPages(),
@@ -37,7 +35,6 @@ export default async function AdminPage() {
     <AdminDashboardClient
       adminEmail={session.email}
       initialCategories={categories}
-      initialPaymentMethods={paymentMethods}
       initialBanners={banners}
       initialSettings={settings}
       initialStaticPages={staticPages}

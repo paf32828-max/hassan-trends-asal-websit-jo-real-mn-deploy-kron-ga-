@@ -117,7 +117,6 @@ export function StoreFooter({
               <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
               <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-              <li><Link href="/payment-information" className="hover:text-white transition-colors">Payment Information</Link></li>
               <li><Link href="/order-tracking" className="hover:text-white transition-colors">Order Tracking</Link></li>
               <li><Link href="/shipping-policy" className="hover:text-white transition-colors">Shipping Policy</Link></li>
               <li><Link href="/return-refund-policy" className="hover:text-white transition-colors">Return & Refund Policy</Link></li>

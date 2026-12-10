@@ -52,24 +52,6 @@ export interface AffiliateLinkRecord {
   createdAt: string;
 }
 
-export interface PaymentMethodRecord {
-  id: string;
-  provider: 'easypaisa' | 'sadapay' | 'custom';
-  label: string;
-  accountTitle: string;
-  accountNumber: string;
-  instructions: string;
-  isEnabled: boolean;
-  isVisible: boolean;
-  order: number;
-  updatedAt: string;
-}
-
-export type PublicPaymentMethod = Pick<
-  PaymentMethodRecord,
-  'id' | 'provider' | 'label' | 'accountTitle' | 'accountNumber' | 'instructions' | 'isEnabled' | 'isVisible' | 'order'
->;
-
 export interface HomepageBannerRecord {
   id: string;
   kicker: string;
@@ -158,8 +140,6 @@ export interface OrderRecord {
     unitPrice: number;
   }>;
   totalAmount: number;
-  paymentMethodId: string;
-  paymentMethodLabel: string;
   status: 'architecture_preview' | 'pending_verification' | 'confirmed' | 'shipped' | 'delivered';
   createdAt: string;
 }
@@ -190,7 +170,6 @@ export interface StoreDatabaseSchema {
   categories: CategoryRecord[];
   products: AffiliateProductRecord[];
   affiliateLinks: AffiliateLinkRecord[];
-  paymentMethods: PaymentMethodRecord[];
   banners: HomepageBannerRecord[];
   siteSettings: SiteSettingsRecord;
   staticPages: StaticPageRecord[];

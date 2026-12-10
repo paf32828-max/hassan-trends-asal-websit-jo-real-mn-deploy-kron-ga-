@@ -47,10 +47,10 @@ export default function CartPage() {
               <ArrowRight className="h-3.5 w-3.5 text-[#FCA311]" />
             </Link>
             <Link
-              href="/payment-information"
+              href="/affiliate-disclosure"
               className="rounded-md border border-slate-200 px-5 py-2.5 text-xs font-semibold text-[#14213D] hover:bg-[#F7F8FA]"
             >
-              View Payment Information
+              Affiliate Disclosure
             </Link>
           </div>
         </div>

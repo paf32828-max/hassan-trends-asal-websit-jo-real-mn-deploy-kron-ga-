@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronRight, ExternalLink, FolderOpen, Layers } from 'lucid
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { StorefrontShell } from '@/components/StorefrontShell';
 import { getProducts, resolveCategoryByPath } from '@/lib/db/repository';
+import { getSafeBaseUrl } from '@/lib/url';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,7 @@ export default async function CategoryDetailPage({
 
   const { node, breadcrumbs } = resolved;
   const products = await getProducts({ categoryId: node.id, includeUnpublished: false });
-  const baseUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const baseUrl = getSafeBaseUrl();
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
